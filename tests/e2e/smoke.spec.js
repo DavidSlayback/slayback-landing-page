@@ -67,6 +67,31 @@ test.describe('projects', () => {
   });
 });
 
+test.describe('contact', () => {
+  test('the email link is built in the page, never served in the HTML', async ({ page }) => {
+    const errors = collectErrors(page);
+    const html = await (await page.request.get('/')).text();
+    expect(html).not.toContain('david@davidslayback.dev');
+    await page.goto(HOME);
+    const email = page.locator('#contact a.email');
+    await expect(email).toHaveText('david@davidslayback.dev');
+    await expect(email).toHaveAttribute('href', 'mailto:david@davidslayback.dev');
+    expect(errors).toEqual([]);
+  });
+
+  test('the résumé is a PDF with the public contact details only', async ({ page }) => {
+    await page.goto(HOME);
+    await expect(page.locator('.topnav').getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', 'resume.pdf');
+    const res = await page.request.get('/resume.pdf');
+    expect(res.status()).toBe(200);
+    const body = await res.body();
+    expect(body.subarray(0, 5).toString()).toBe('%PDF-');
+    // Fonts are subset and streams deflated, so the old details can't be grepped from the bytes; the build script
+    // asserts them away from the extracted text. Here: no Gmail address in any uncompressed part (metadata, links).
+    expect(body.toString('latin1')).not.toMatch(/gmail/i);
+  });
+});
+
 test.describe('write-ups', () => {
   const pages = [
     ['/skifire/', 'Skifire', 'Games'], ['/earthsiege2/', 'Earthsiege 2', 'Games'], ['/repo-hunter/', 'Repo Hunter', 'Games'],
