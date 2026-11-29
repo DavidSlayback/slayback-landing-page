@@ -36,7 +36,7 @@ test.describe('games', () => {
     const errors = collectErrors(page);
     await page.goto(HOME);
     const cards = page.locator('#games .card');
-    await expect(cards.locator('h3')).toHaveText(['Skifire', 'Out of the Box', 'Earthsiege 2', 'Escape the box']);
+    await expect(cards.locator('h3')).toHaveText(['Skifire', 'Out of the Box', 'Repo Hunter', 'Earthsiege 2', 'Escape the box']);
     for (const card of await cards.all()) {
       const art = card.locator('.art');
       await art.scrollIntoViewIfNeeded();
@@ -47,14 +47,40 @@ test.describe('games', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const [path, title] of [['/skifire/', 'Skifire'], ['/earthsiege2/', 'Earthsiege 2']]) {
+});
+
+test.describe('projects', () => {
+  test('every project has a card with its art and a write-up link', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto(HOME);
+    const cards = page.locator('#projects .card');
+    await expect(cards.locator('h3')).toHaveText(['crucible', 'ThothAI', 'Idea Factory', 'Deterministic trading assistant']);
+    for (const card of await cards.all()) {
+      const art = card.locator('.art');
+      await art.scrollIntoViewIfNeeded();
+      if (await art.evaluate(el => el.tagName === 'IMG')) await expect.poll(() => art.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(card.locator('h3 a')).toHaveAttribute('href', /^[a-z-]+\/$/);
+    }
+    await page.locator('.topnav').getByRole('link', { name: 'Projects' }).click();
+    await expect(page).toHaveURL(/#projects$/);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('write-ups', () => {
+  const pages = [
+    ['/skifire/', 'Skifire', 'Games'], ['/earthsiege2/', 'Earthsiege 2', 'Games'], ['/repo-hunter/', 'Repo Hunter', 'Games'],
+    ['/crucible/', 'crucible', 'Projects'], ['/thothai/', 'ThothAI', 'Projects'], ['/idea-factory/', 'Idea Factory', 'Projects'],
+    ['/trading-assistant/', 'Deterministic trading assistant', 'Projects'],
+  ];
+  for (const [path, title, section] of pages) {
     test(`${path} renders its write-up and links home`, async ({ page }) => {
       const errors = collectErrors(page);
       await page.goto(path);
       await expect(page.locator('h1')).toHaveText(title);
       expect(await page.locator('main img').evaluateAll(imgs => imgs.every(i => i.complete && i.naturalWidth > 0))).toBe(true);
-      await page.getByRole('link', { name: 'Games' }).click();
-      await expect(page).toHaveURL(/\/#games$/);
+      await page.getByRole('link', { name: section }).click();
+      await expect(page).toHaveURL(new RegExp(`/#${section.toLowerCase()}$`));
       expect(errors).toEqual([]);
     });
   }

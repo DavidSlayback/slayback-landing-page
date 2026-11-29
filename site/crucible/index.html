@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>crucible · David Slayback</title>
+<meta name="description" content="crucible: a C++ ECS engine for large deterministic simulations, native and in the browser on WebGPU or WebGL2.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M7 9h18l-3 15H10z' fill='none' stroke='%23a6ff00' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 15h8' stroke='%23eafffb' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#projects">Projects</a></nav>
+<main>
+  <h1>crucible</h1>
+  <p class="pitch">A C++ engine for very large simulations that replay exactly, on the desktop and in a browser tab.</p>
+  <p class="actions"><a class="button primary" href="../repo-hunter/">See it in Repo Hunter</a></p>
+  <figure>
+    <img src="../img/crucible.jpg" alt="A checkerboard floor crowded with thousands of glossy coloured spheres stacked into towers, with lanterns, curling tentacles and a ring of animated foxes in the middle." width="960" height="540">
+    <figcaption>The renderer showcase: instanced, culled meshes, skinned and animated models, and many point lights in one scene. Fox model from the Khronos glTF samples.</figcaption>
+  </figure>
+
+  <h2>What it's for</h2>
+  <p>Factory, colony and strategy games where millions of things exist but only some of them move on any tick, and where multiplayer and replays need every machine to reach the same state. The targets: 10 million resident entities natively and 1 million in the browser, a quarter of them awake each tick, at 60 updates a second.</p>
+  <ul>
+    <li><strong>10 million natively:</strong> 6.1–8.8 ms at the 99th percentile on six threads of a laptop i7-13800H, against a 16.6 ms budget.</li>
+    <li><strong>1 million in the browser:</strong> 0.97 ms a tick on average, 1.2 ms at p99, on one thread in Chrome.</li>
+    <li><strong>Exact replay:</strong> ten minutes of simulation (36,000 ticks, a million machines and 100,000 walkers) reaches the same state hash on 1, 6 and 20 threads, on replay, and in WebAssembly. All 216,000 per-tick checksums match.</li>
+  </ul>
+  <p>Those are simulation benchmarks; rendering is measured separately.</p>
+
+  <h2>How it's built</h2>
+  <ul>
+    <li><strong>An ECS with a sleep store.</strong> flecs runs the systems. The busy entity types sit in a store of its own that keeps awake and sleeping entities in separate column ranges, so a tick touches only what is awake.</li>
+    <li><strong>Deterministic by construction.</strong> A seeded RNG, an order-independent state hash, fixed-point math where it matters and Jolt physics in its deterministic mode. Input logs record only commands, about 7 bytes each, and per-tick traces find the first tick two runs diverge.</li>
+    <li><strong>One renderer, two tiers.</strong> WebGPU (Dawn natively, the browser's own on the web), with a GLES3/WebGL2 fallback. Shaders are written once in WGSL and translated for the fallback. Quality presets and an automatic render scale hold frame rate on weak GPUs.</li>
+    <li><strong>Networking.</strong> Lockstep, rollback and state replication over ENet, WebSocket, WebTransport or WebRTC. Two clients in lockstep or rollback cost about 7 kbps each way.</li>
+    <li><strong>Moddable.</strong> Games load ordered JSON data packs that add or patch definitions, and run sandboxed Luau scripts that take events in and send commands out.</li>
+    <li><strong>An editor agents can drive.</strong> A Dear ImGui editor for scenes and levels, plus an MCP server with 36 tools so an AI agent can build and change levels through the same document model.</li>
+    <li><strong>Tested on both targets.</strong> 165 doctest suites run natively and as WebAssembly under Node, and the replay tests were checked to fail on purpose when lanes merge in a thread-dependent order.</li>
+  </ul>
+</main>
+</body>
+</html>
