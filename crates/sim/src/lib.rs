@@ -491,7 +491,7 @@ impl World {
     pub fn mask_commit(&mut self) {
         let (w, h) = (self.mw, self.mh);
         let solid: Vec<bool> = self.mask.iter().map(|&m| m > 127).collect();
-        // The page marks the text that may erode 255 (the name) and the rest of the text 200.
+        // The page marks the text that may erode 255 (all the hero's text) and any other text 200.
         self.erosion.reset(&self.mask, w, h);
         self.rebuild_sdf();
         let (mut sx, mut sy, mut n) = (0.0f64, 0.0f64, 0usize);

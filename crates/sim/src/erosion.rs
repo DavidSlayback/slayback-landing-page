@@ -2,13 +2,14 @@
 //! erode over time on being struck, and then occasionally reform when they reach some percentage eroded?"; chose
 //! "Scorch, then flake").
 //!
-//! Works on the text mask's cells, only those the page marked erodible (255; other text is 200 and never erodes, so
-//! the tagline and links stay readable). The erodible text is cut into shards when it's committed: irregular pieces
-//! about [`SHARD`] cells across (a jittered Voronoi pattern). A strike scorches the cell it lands on and, less, its
-//! neighbours; once a shard's cells average [`BREAK`] scorch, the whole shard breaks off (David: "make the pieces
-//! actually come off when eroding instead of leaving the shapes intact"). The mask loses its cells at once, so the SDF
-//! and the sparks treat it as open air, and its id joins [`Erosion::broken`] for the page to drop it as a falling
-//! fragment. Shards don't span letters: each letter (a run of text cells joined edge to edge) is cut on its own.
+//! Works on the text mask's cells, only those the page marked erodible (255; other text is 200 and never erodes, so the
+//! page can keep text readable; the hero marks all of its text erodible). The erodible text is cut into shards when
+//! it's committed: irregular pieces about [`SHARD`] cells across (a jittered Voronoi pattern). A strike scorches the
+//! cell it lands on and, less, its neighbours; once a shard's cells average [`BREAK`] scorch, the whole shard breaks
+//! off (David: "make the pieces actually come off when eroding instead of leaving the shapes intact"). The mask loses
+//! its cells at once, so the SDF and the sparks treat it as open air, and its id joins [`Erosion::broken`] for the page
+//! to drop it as a falling fragment. Shards don't span letters: each letter (a run of text cells joined edge to edge)
+//! is cut on its own.
 //!
 //! The letters stand on their line (David: "edges of the letters show awkwardly even when there's nothing there to
 //! support them ... More realistic physics"): the shards at a letter's foot hold up every shard joined to them, edge to
