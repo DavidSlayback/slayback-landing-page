@@ -47,6 +47,10 @@
   .shelf + .shelf { padding-top: 0; }
   .shelf h2 { margin: 0 0 10px; font: 600 13px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
   .shelf .lede { margin: 0 0 32px; color: var(--muted); font: 500 16px/1.5 var(--font); }
+  .contact .links { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 0; }
+  .contact .links a { color: var(--accent); font: 600 15px/1 var(--font); letter-spacing: .1em; text-decoration: none; }
+  .contact .links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .contact .links a:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
   .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; }
   .card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: color-mix(in srgb, var(--accent) 3%, var(--bg));
     border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); transition: border-color .15s, box-shadow .15s; }
@@ -73,7 +77,7 @@
   <canvas id="c" aria-hidden="true"></canvas>
   <div class="topbar">
     <div class="schemes" role="group" aria-label="Colour scheme"></div>
-    <nav class="topnav" data-collide aria-label="Site"><!-- GAME_RELEASE --><a href="play/">Play</a><!-- /GAME_RELEASE --><a href="#games">Games</a><a href="#projects">Projects</a><a href="https://github.com/DavidSlayback">GitHub</a></nav>
+    <nav class="topnav" data-collide aria-label="Site"><!-- GAME_RELEASE --><a href="play/">Play</a><!-- /GAME_RELEASE --><a href="#games">Games</a><a href="#projects">Projects</a><a href="resume.pdf">Résumé</a><a href="https://github.com/DavidSlayback">GitHub</a></nav>
   </div>
   <h1 class="name" data-collide data-erode>David<br>Slayback</h1>
   <p class="tagline" id="tagline" data-collide>Reinforcement learner. Agent wrangler. Recovering gradient descender.</p>
@@ -128,10 +132,10 @@
     <li class="card">
       <img class="art" src="img/escape.jpg" alt="Escape the box: blocky fighters in a walled green box, beaten enemies scattered across the floor as blocks." width="640" height="360" loading="lazy">
       <div class="body">
-        <h3><a href="https://rc-5.slayback.pages.dev/play/">Escape the box</a></h3>
+        <h3><a href="https://preview.slayback.pages.dev/play/">Escape the box</a></h3>
         <p>A 3D beat 'em up: beaten enemies break into blocks, and you heap them up to climb out of the box. In playtest, on the preview site.</p>
         <p class="tags">Rust · Bevy · avian3d physics</p>
-        <p class="links"><a href="https://rc-5.slayback.pages.dev/play/">Play the preview ↗</a></p>
+        <p class="links"><a href="https://preview.slayback.pages.dev/play/">Play the preview ↗</a></p>
       </div>
     </li>
   </ul>
@@ -207,6 +211,19 @@
     </li>
   </ul>
 </section>
+<section class="shelf contact" id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Contact</h2>
+  <p class="lede">Email me, read the résumé, or browse the code.</p>
+  <p class="links"><a class="email" data-user="david" data-host="davidslayback.dev">Email</a><a href="resume.pdf">Résumé (PDF)</a><a href="https://github.com/DavidSlayback">GitHub ↗</a></p>
+</section>
+<script>
+  // The address is put together here, so it never appears in the HTML for scrapers to collect.
+  for (const a of document.querySelectorAll('a.email')) {
+    const addr = `${a.dataset.user}@${a.dataset.host}`;
+    a.href = `mailto:${addr}`;
+    a.textContent = addr;
+  }
+</script>
 <div class="hud" id="hud"></div>
 <script src="hero.js" defer></script>
 <!-- GAME_RELEASE -->

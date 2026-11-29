@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
 # Deploys from this machine (CI can't: decision Q44's account minutes are spent). Production ships the current
-# checkout, hero only, release switch off; `rc` ships a preview of a full game with the switch on at
-# https://rc-<n>.slayback.pages.dev.
-#   bash scripts/deploy.sh                 # production -> https://slayback.pages.dev
-#   bash scripts/deploy.sh rc 5            # preview    -> https://rc-5.slayback.pages.dev (the one preview)
-# There is one preview, rc-5 (David, 2026-10-15/17); the older previews, rc-1 (the 2.5D archive) to rc-4, were deleted
-# on 2026-10-17 at his request.
+# checkout, hero only, release switch off; `preview` ships the full game with the switch on.
+#   bash scripts/deploy.sh                 # production -> https://davidslayback.dev (and slayback.pages.dev)
+#   bash scripts/deploy.sh preview         # preview    -> https://preview.davidslayback.dev (and preview.slayback.pages.dev)
+# There is one preview, the Pages branch `preview`, which holds everything unmerged. `rc <n>` is an old spelling of
+# `preview` and ships the same one.
 # With no CI behind it, this runs the browser harness (tests/e2e) on exactly the build it is about to ship and
 # refuses to deploy on a failure. Needs Cloudflare credentials for wrangler: `npx wrangler@4 login` once on this
 # machine, or CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in .env.local (git-ignored).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ "${1:-}" = rc ]; then
-  n="${2:?usage: deploy.sh rc <n>}"
-  branch="rc-$n"
+if [ "${1:-}" = preview ] || [ "${1:-}" = rc ]; then
+  branch=preview
   bash scripts/doctor.sh
   GAME_RELEASE=1 bash scripts/build.sh
   harness_env=(GAME_RELEASE=1 REQUIRE_GAME=1)
