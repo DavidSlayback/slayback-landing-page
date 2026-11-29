@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea Factory · David Slayback</title>
+<meta name="description" content="Idea Factory: scheduled Claude Code routines that research, red-team and score startup ideas every day, with deterministic code for the bookkeeping.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M5 7h22l-8 10v8l-6-3v-5z' fill='none' stroke='%23a6ff00' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#projects">Projects</a></nav>
+<main>
+  <h1>Idea Factory</h1>
+  <p class="pitch">An AI routine that researches startup ideas every morning, tries hard to kill them, and scores whatever survives.</p>
+  <p class="note">A private working tool, so the ideas themselves stay private. This page covers how it works.</p>
+
+  <h2>What it does</h2>
+  <p>Two scheduled Claude Code routines run in the cloud with no one at the keyboard. The daily Generate run picks a research lens from a weighted rotation (pain points, why-now shifts, markets, impact and others), searches the web for fresh evidence, and drafts eight to ten one-line ideas. Then it red-teams every one of them. One to three survivors become scored idea files, and one older idea is re-checked against new evidence. A weekly Review run re-tests the leaders, compares the top five head to head, and writes a brief.</p>
+  <ul>
+    <li><strong>Most ideas die, on the record.</strong> Six written kill rules: an idea dies if it needs a licence or clinical trial before first revenue, heavy capex, or network effects before it's useful; if it is a trading strategy; if it has no identifiable payer; or if it is a thin wrapper a frontier lab or the incumbent will likely ship as a feature within two quarters. Every kill is logged with its rule.</li>
+    <li><strong>A rubric with anchors.</strong> Survivors are scored 1–5 on nine weighted dimensions, from founder fit and a paying buyer to venture scale, defensibility and impact, each with written anchors for a 1, a 3 and a 5. A 5 needs written evidence in the idea file.</li>
+    <li><strong>Every claim needs a source.</strong> Runs log their searches and links, so a score can be traced back to what was found.</li>
+  </ul>
+
+  <h2>How it's built</h2>
+  <ul>
+    <li><strong>The model judges; code keeps the books.</strong> Schema checks, weighted totals, lens rotation, idea ids and the leaderboard are plain Python, so model drift can't touch the arithmetic. The rubric and the rotation live in one TOML file both sides read.</li>
+    <li><strong>Checked before it commits.</strong> Each run must pass the schema check, regenerate the leaderboard and pass the unit tests before it commits and pushes its results.</li>
+    <li><strong>Built to be checked against people.</strong> An exporter writes out every raw idea, killed ones included, so people can label them blind before seeing the factory's call, and the kill rate can be checked rather than trusted. Labelling hasn't started yet.</li>
+    <li><strong>Running since October 2026.</strong> Over 50 logged runs, and a brief every Sunday.</li>
+  </ul>
+</main>
+</body>
+</html>

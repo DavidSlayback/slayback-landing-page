@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThothAI · David Slayback</title>
+<meta name="description" content="ThothAI: a local-first record of the papers you have actually read, served to your coding agent over MCP, with a daily arXiv digest ranked by your interests.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M8 7h12l4 4v14H8z' fill='none' stroke='%23a6ff00' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='%23eafffb' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#projects">Projects</a></nav>
+<main>
+  <h1>ThothAI</h1>
+  <p class="pitch">A memory of what you have actually read, kept on your own machine, so your agent can tell your reading apart from its own world knowledge.</p>
+  <p class="note">A personal tool, in progress. Version 0 covers papers: a dated reading record and a daily arXiv digest, served to Claude Code. Searching the full text of what you've read, with cited passages, is the next stage.</p>
+
+  <h2>What it does</h2>
+  <p>Every morning it fetches the day's arXiv announcements in the categories you follow and builds a short digest. You tell your agent which papers you read, and each one joins a dated record of your reading. The agent can then ask what you have read, and when, instead of guessing.</p>
+  <ul>
+    <li><strong>A daily digest of ten.</strong> Eight papers ranked against your stated interests, plus two random picks so the feed doesn't narrow to what you already like. Papers you've read never come back.</li>
+    <li><strong>Read means you said so.</strong> A paper is marked read only when you tell the agent you read it, never because it was shown to you or summarised for you.</li>
+    <li><strong>Over MCP.</strong> Claude Code reaches it through a local MCP server with three tools: today's feed, mark a paper read, and the reading ledger. A CLI does the same from a terminal.</li>
+  </ul>
+
+  <h2>How it's built</h2>
+  <ul>
+    <li><strong>Rust for the rules, Python for the fetch.</strong> A pure core crate holds the rules (ranking, the ledger, what counts as read); a CLI crate holds the binary and the MCP server. Unsafe code is forbidden workspace-wide, and Clippy runs at pedantic.</li>
+    <li><strong>Reading is an event log, not a table.</strong> Marking a paper read appends a dated event to a JSON-lines log, under an exclusive file lock. Whether a paper is read is worked out by replaying the log and never stored, so the record can't drift from its history. A damaged line is skipped with a warning, never fatal.</li>
+    <li><strong>Reproducible shards.</strong> Each announcement day becomes one Parquet file, compressed with zstd and sorted by arXiv id, so fetching the same day twice writes the same bytes. Rust reads the shards directly.</li>
+    <li><strong>A polite client.</strong> One connection, at least three seconds between requests and backoff on rate limits, as arXiv asks. A backfill command fills in past days the same way.</li>
+    <li><strong>Every tool call traced.</strong> Each MCP call writes one OpenTelemetry-shaped span with its input and output, so what the agent asked and what it got back can be audited later.</li>
+    <li><strong>Checked on every change.</strong> About 80 Rust tests and 47 Python tests. CI runs rustfmt, Clippy with warnings as errors and the Rust tests; pre-commit adds the Python tests, strict mypy, every Ruff rule and secret scanning.</li>
+  </ul>
+</main>
+</body>
+</html>

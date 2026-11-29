@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repo Hunter · David Slayback</title>
+<meta name="description" content="Repo Hunter: a grimdark cyberpunk 3D gun platformer where you rip cyberware off downed cyborgs and wear it. C++ on the crucible engine, WebGPU in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M16 5v22M5 16h22' stroke='%23a6ff00' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23eafffb' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#games">Games</a></nav>
+<main>
+  <h1>Repo Hunter</h1>
+  <p class="pitch">A grimdark cyberpunk gun platformer. You repossess leased cyberware from cyborgs who stopped paying, then bolt it onto your own body.</p>
+  <p class="actions"><a class="button primary" href="https://repo-hunter.pages.dev/">Play in the browser ↗</a></p>
+  <p class="note">Runs best in Chrome or Edge, on WebGPU with a WebGL2 fallback. The page also offers a native Linux build.</p>
+  <figure>
+    <img src="../img/repo-hunter.jpg" alt="The hero, wearing a ripped-off scatter-gun arm, faces the rival hunter across a night rooftop; the boss bar reads THE RIVAL." width="960" height="540">
+    <figcaption>The rooftop duel: wearing a scatter arm taken from a downed cyborg, facing the rival hunter.</figcaption>
+  </figure>
+
+  <h2>The game</h2>
+  <p>Three stages and a boss: the Clinic (rain-slick alleys up to the roofs), the Foundry (conveyor lines and vats) and the Spire (lifts, vent jets and shafts), then a rooftop duel with a rival hunter who swaps parts mid-fight. Down a cyborg, hold Interact on a limb, and wear it.</p>
+  <ul>
+    <li><strong>Your loadout is your moveset.</strong> Arms are guns: a rifle, a scatter arm with heavy knockback, a grenade launcher. Spring legs jump higher; anchor legs shrug off stomps. Loadout mass sets your acceleration, air control and jump height.</li>
+    <li><strong>Mag-grip and pulse.</strong> Pull bodies, parts and crates to you and throw them, or shove everything away with a shockwave, including grenades already in the air.</li>
+    <li><strong>Hard.</strong> Enemies flank and throw grenades, mechs mortar and kick, and checkpoints keep retries short. Keyboard and mouse, or a gamepad.</li>
+  </ul>
+  <figure>
+    <img src="../img/repo-hunter-roof.jpg" alt="The hero runs across a rusted rooftop between dark towers with lit windows; the HUD shows a body diagram, heat, ammo and pulse." width="960" height="540" loading="lazy">
+  </figure>
+
+  <h2>How it's built</h2>
+  <ul>
+    <li><strong>On my own engine.</strong> C++ on <a href="../crucible/">crucible</a>, fetched unmodified at a pinned commit. Physics, skinned models, particles, audio and the browser page are the engine's; the game is one module per system on top.</li>
+    <li><strong>Ripping is real physics.</strong> Downed enemies become Jolt ragdolls built from a 24-joint rig, and a rip removes that bone from the ragdoll and throws the part as its own rigid body. Grenades are physics bodies too, which is why the pulse can bat them back.</li>
+    <li><strong>One codebase, native and web.</strong> The same build targets Linux and, through Emscripten, the browser. The page tries WebGPU on the fast GPU, then the low-power one, then falls back to WebGL2, and a first-frame watchdog switches to WebGL2 if WebGPU stalls.</li>
+    <li><strong>Holds frame rate by itself in the browser.</strong> The engine picks a quality tier for the GPU it finds, then moves the render scale toward 16.7 ms frames. On software rendering it drops to a CPU tier: a smaller canvas, vertex lighting, merged static geometry and a shorter draw distance.</li>
+    <li><strong>Tuned by bots.</strong> Every gameplay number lives in one file. A headless bot with human-like reaction time and aim noise plays 20 seeds per change, and difficulty passes are kept only when clear rate, deaths per section and stuck time all hit their targets. Six iterations took the bot from 0 deaths a run to about 1.5.</li>
+    <li><strong>Generated assets, with receipts.</strong> Textures, models, music and sound come from generative tools, picked in listening and viewing rounds and locked to written style specs. A ledger records each file's tool, prompt, hash and licence. An AI critic scores the visuals and sounds, and the final picks are made by hand.</li>
+  </ul>
+</main>
+</body>
+</html>
