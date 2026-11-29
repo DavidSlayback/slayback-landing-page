@@ -17,7 +17,7 @@ test.describe('release switch off', () => {
     await page.goto(HOME);
     await expect(page.locator('.topnav a')).toHaveText(['Games', 'Projects', 'Résumé', 'GitHub']);
     // The beat 'em up's card links to the game on the preview site instead (David, 2026-10-28: ship its card).
-    await expect(page.locator('a[href^="play"], a[href*="/play"]:not([href^="https://preview.slayback.pages.dev/"])')).toHaveCount(0);
+    await expect(page.locator('a[href^="play"], a[href*="/play"]:not([href^="https://preview.davidslayback.dev/"])')).toHaveCount(0);
     expect((await page.request.get('/play/watch/')).status(), 'no clip page').toBe(404);
   });
 
