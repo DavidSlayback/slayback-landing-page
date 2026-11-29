@@ -8,15 +8,18 @@
 // for frame-exact screenshots; ?warm=<frames> pre-runs the physics; ?n=<sparks> overrides the spark count;
 // ?ink=<0..1> and ?lit=<gain> override the lettering's unlit grey and how strongly the sparks light it;
 // ?gravity=name|down picks the centre of gravity (G switches it); ?currents=<gain> sets the current layer's brightness;
-// ?erode=<amount> how much a strike scorches the lettering (0: never erodes).
+// ?erode=<amount> how much a strike scorches the lettering (0: never erodes); ?reweld=<0..1> the share gone that re-welds it.
 'use strict';
 // world_set keys (sim/src/lib.rs `World::set`).
 const K = { gravity: 0, wind: 1, turb: 2, drag: 3, radius: 4, friction: 5, floorFriction: 6, restitution: 7, shieldRestitution: 8,
   cursorR: 9, spawnRate: 10, source: 11, collide: 12, lifeMin: 13, lifeMax: 14, openEdges: 15, emitters: 16, launchMin: 17, launchMax: 18,
   openFloor: 19, wander: 20, flowScale: 21, inward: 22, topBottom: 23, pull: 24, eddies: 25, erode: 26, reweldAt: 27 };
-// The letters scorch where sparks strike them, flake away, and re-weld at 40% gone (David, 2026-10-17: "Scorch, then
-// flake"): ERODE is how much a strike scorches (?erode=<amount>; 0 turns it off).
-const ERODE = (() => { const v = parseFloat(new URLSearchParams(location.search).get('erode')); return Number.isFinite(v) ? v : 0.0125; })();
+// All the hero's letters scorch where sparks strike them, flake away, and re-weld at 65% gone (David, 2026-10-17:
+// "Scorch, then flake"; 2026-11-29: "make ALL the letters fall apart ... allow more degradation before reformation"):
+// ERODE is how much a strike scorches (?erode=<amount>; 0 turns it off), REWELD_AT the share gone that re-welds it
+// (?reweld=<0..1>).
+const urlNum = (k, d) => { const v = parseFloat(new URLSearchParams(location.search).get(k)); return Number.isFinite(v) ? v : d; };
+const ERODE = urlNum('erode', 0.0125), REWELD_AT = urlNum('reweld', 0.65);
 const SPARK_BASE = { radius: 1.6, friction: 0.12, floorFriction: 0.05, shieldRestitution: 0.85, cursorR: 12, collide: 0, openEdges: 1, wind: 0 };
 // Sparks drift in from off-screen torches, then meander: currents, per-spark wander, and gravity.
 // The torches sit two above the screen and two below, each jumping along its edge, so the lettering is lit from
@@ -27,7 +30,7 @@ const SPARK_BASE = { radius: 1.6, friction: 0.12, floorFriction: 0.05, shieldRes
 // initial force and gravity").
 const PRESET = { ...SPARK_BASE, turb: 170, drag: 0.55, wander: 220, flowScale: 240, inward: 160,
   restitution: 0.5, lifeMin: 3.5, lifeMax: 8.0, emitters: 4, launchMin: 180, launchMax: 480, openFloor: 1, topBottom: 1,
-  eddies: 3, erode: ERODE, reweldAt: 0.4 };
+  eddies: 3, erode: ERODE, reweldAt: REWELD_AT };
 // The centre of gravity (David: "Let's try 1 and 2"): toward the name's centre, or plain gravity down. ?gravity=name|down,
 // or G switches; the choice is kept.
 const GRAVITY = { name: { pull: 140, gravity: 0 }, down: { pull: 0, gravity: 220 } };
@@ -318,7 +321,8 @@ function rasterizeText(scale, w, h, only = '[data-collide]') {
 }
 let textTex = null, sdfTex = null, sdfSize = [1, 1], obstacleTimer = 0;
 let erosionTex = null, erosionSeen = -1, sdfSeen = -1;   // the sim's erosion picture and SDF, re-uploaded when they change
-// The name's shards (fixed per commit): which shard each mask cell is in, each shard's box in cells, and the ones falling.
+// The erodible text's shards (fixed per commit): which shard each mask cell is in, each shard's box in cells, and the
+// ones falling.
 let shardTex = null, shardBoxes = new Uint16Array(0), falling = [];
 const MASK_SCALE = 0.5;   // mask cells per CSS px
 function updateObstacles() {
@@ -326,8 +330,8 @@ function updateObstacles() {
   if (textTex) gl.deleteTexture(textTex);
   textTex = mkTex(0, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rasterizeText(DPR, canvas.width, canvas.height), gl.LINEAR, true);
   const mw = Math.ceil(W * 0.5), mh = Math.ceil(H * 0.5), px = rasterizeText(0.5, mw, mh).getContext('2d').getImageData(0, 0, mw, mh).data;
-  // Only the name ([data-erode]) can erode: the sim takes every cell its letters touch as 255 (the anti-aliased edge
-  // too, so it erodes with the rest) and the rest of the text as 200.
+  // The hero's text marked [data-erode] (all of it) erodes: the sim takes every cell its letters touch as 255 (the edge
+  // anti-aliasing too, so it erodes with the rest) and any other text as 200.
   const ex = rasterizeText(0.5, mw, mh, '[data-erode]').getContext('2d').getImageData(0, 0, mw, mh).data;
   const maskPtr = X.world_mask_alloc(world, mw, mh, 0.5);   // may grow WASM memory: take the buffer view after
   const mask = new Uint8Array(X.memory.buffer, maskPtr, mw * mh);
