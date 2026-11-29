@@ -28,9 +28,9 @@
   <h2>How it's built</h2>
   <ul>
     <li><strong>The model judges; code keeps the books.</strong> Schema checks, weighted totals, lens rotation, idea ids and the leaderboard are plain Python, so model drift can't touch the arithmetic. The rubric and the rotation live in one TOML file both sides read.</li>
-    <li><strong>A run can't commit a mess.</strong> Each run must pass the schema check, regenerate the leaderboard and pass the unit tests before it commits and pushes its results.</li>
-    <li><strong>Calibrated against people.</strong> An exporter writes out every raw idea, killed ones included, so humans can label them blind before seeing the factory's call, and the kill rate can be checked rather than trusted.</li>
-    <li><strong>Running since October 2026.</strong> Over 50 logged runs and five weekly briefs so far.</li>
+    <li><strong>Checked before it commits.</strong> Each run must pass the schema check, regenerate the leaderboard and pass the unit tests before it commits and pushes its results.</li>
+    <li><strong>Built to be checked against people.</strong> An exporter writes out every raw idea, killed ones included, so people can label them blind before seeing the factory's call, and the kill rate can be checked rather than trusted. Labelling hasn't started yet.</li>
+    <li><strong>Running since October 2026.</strong> Over 50 logged runs, and a brief every Sunday.</li>
   </ul>
 </main>
 </body>

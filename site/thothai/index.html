@@ -32,7 +32,7 @@
     <li><strong>Reproducible shards.</strong> Each announcement day becomes one Parquet file, compressed with zstd and sorted by arXiv id, so fetching the same day twice writes the same bytes. Rust reads the shards directly.</li>
     <li><strong>A polite client.</strong> One connection, at least three seconds between requests and backoff on rate limits, as arXiv asks. A backfill command fills in past days the same way.</li>
     <li><strong>Every tool call traced.</strong> Each MCP call writes one OpenTelemetry-shaped span with its input and output, so what the agent asked and what it got back can be audited later.</li>
-    <li><strong>Checked on every change.</strong> About 80 Rust tests and 47 Python tests, with CI running formatting, Clippy with warnings as errors, and the tests. Pre-commit adds secret scanning, strict mypy and every Ruff rule.</li>
+    <li><strong>Checked on every change.</strong> About 80 Rust tests and 47 Python tests. CI runs rustfmt, Clippy with warnings as errors and the Rust tests; pre-commit adds the Python tests, strict mypy, every Ruff rule and secret scanning.</li>
   </ul>
 </main>
 </body>

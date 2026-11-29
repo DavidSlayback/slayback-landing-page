@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deterministic trading assistant · David Slayback</title>
-<meta name="description" content="A local-first, advice-only investment research assistant in Rust, where deterministic code owns the data, backtests, policy and audit trail.">
+<meta name="description" content="A local-first investment research assistant in Rust, where deterministic code owns the data, backtests, policy and audit trail.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M5 22l6-7 5 4 10-11' fill='none' stroke='%23a6ff00' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M5 26h22' stroke='%23eafffb' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -14,13 +14,13 @@
 <nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#projects">Projects</a></nav>
 <main>
   <h1>Deterministic trading assistant</h1>
-  <p class="pitch">An investment research assistant that can't place a trade: deterministic code owns the data, the backtests and the audit trail, and every decision stays with its owner.</p>
+  <p class="pitch">An investment research assistant where deterministic code owns the data, the backtests and the audit trail, and no strategy trades until it has passed the gates and its owner has signed off.</p>
   <p class="note">A personal research tool, run locally. It makes no claim that any strategy is profitable, and nothing on this page is investment advice. Its results are provisional: they rest on unofficial daily price data.</p>
 
   <h2>What it does</h2>
   <p>It takes read-only portfolio exports and daily prices, archives them exactly as received, and admits each source only for the purpose it was checked for. It then fits simple models and tests them against passive baselines under stated cost and tax assumptions. What comes out is a forecast distribution and an evidence card that shows the risks and gaps, never a buy or sell label.</p>
   <ul>
-    <li><strong>Advice-only by construction.</strong> There is no order route in the code, and brokerage access is read-only by decision. Every evidence card carries the same fixed line: review evidence only, not an order instruction.</li>
+    <li><strong>Evidence before orders.</strong> There is no order route in the code, and every evidence card carries the same fixed line: review evidence only, not an order instruction. A later decision allows automated orders only for a strategy that passes the backtest selection gates and that the owner approves with a capital cap, paper trading first and a kill switch. No strategy has passed, so no order path is built.</li>
     <li><strong>Baselines first.</strong> A model has to be measured against passive investing before it means anything: 20 static allocations and 27 configured dynamic baselines are in the backtester.</li>
     <li><strong>The LLM comes last.</strong> A sandboxed layer where a model proposes research for the deterministic tools to test is designed but not built. The deterministic core had to exist first.</li>
   </ul>
