@@ -28,6 +28,10 @@ const GLOW: f32 = 0.6;
 pub const SHARD: usize = 6;
 /// The mean scorch over a shard's cells at which it breaks off.
 const BREAK: f32 = 0.5;
+/// A shard takes at least the scorch of one this many cells to break off. A strike scorches nine cells
+/// whatever the shard's size, so without this a small letter's shards (the tagline's, the nav's) went in a strike or two
+/// and the small text was gone long before the name.
+const TOUGH_CELLS: usize = 24;
 /// The bottom rows of a letter, which stand on its line: a shard with a cell there is a foot.
 const FOOTING: usize = 2;
 /// No shard (open air, or text that doesn't erode).
@@ -369,7 +373,7 @@ impl Erosion {
         let mut mask_changed = false;
         for &i in &std::mem::take(&mut self.hot) {
             let s = self.shard[i as usize] as usize;
-            if self.off[s] || self.heat[s] < BREAK * self.cells[s].len() as f32 {
+            if self.off[s] || self.heat[s] < BREAK * self.cells[s].len().max(TOUGH_CELLS) as f32 {
                 continue;
             }
             // Through: the whole shard comes away.

@@ -19,7 +19,7 @@ const K = { gravity: 0, wind: 1, turb: 2, drag: 3, radius: 4, friction: 5, floor
 // ERODE is how much a strike scorches (?erode=<amount>; 0 turns it off), REWELD_AT the share gone that re-welds it
 // (?reweld=<0..1>).
 const urlNum = (k, d) => { const v = parseFloat(new URLSearchParams(location.search).get(k)); return Number.isFinite(v) ? v : d; };
-const ERODE = urlNum('erode', 0.0125), REWELD_AT = urlNum('reweld', 0.65);
+const ERODE = urlNum('erode', 0.007), REWELD_AT = urlNum('reweld', 0.65);
 const SPARK_BASE = { radius: 1.6, friction: 0.12, floorFriction: 0.05, shieldRestitution: 0.85, cursorR: 12, collide: 0, openEdges: 1, wind: 0 };
 // Sparks drift in from off-screen torches, then meander: currents, per-spark wander, and gravity.
 // The torches sit two above the screen and two below, each jumping along its edge, so the lettering is lit from
