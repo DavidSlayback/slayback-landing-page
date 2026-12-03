@@ -768,8 +768,8 @@ impl World {
             }
             arr[..n].copy_from_slice(&self.scratch[..n]);
         }
-        for k in 0..n {
-            self.sorted[k] = k as u32;
+        for (k, s) in self.sorted[..n].iter_mut().enumerate() {
+            *s = k as u32;
         }
     }
 
