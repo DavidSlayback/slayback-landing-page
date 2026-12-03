@@ -83,6 +83,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-bindgen@0.2.129
+      # scripts/build.sh refuses to run without Binaryen's wasm-opt (it optimises hero, puzzle and game wasm).
+      - run: sudo apt-get update -q && sudo apt-get install -yq binaryen
       - run: cargo clippy -p game3d --target wasm32-unknown-unknown --profile game -- -D warnings
       - run: bash scripts/build.sh
         env:
