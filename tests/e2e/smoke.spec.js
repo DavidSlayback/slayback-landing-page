@@ -76,7 +76,8 @@ test.describe('contact', () => {
     const email = page.locator('#contact a.email');
     await expect(email).toHaveText('david@davidslayback.dev');
     await expect(email).toHaveAttribute('href', 'mailto:david@davidslayback.dev');
-    await expect(page.locator('#contact .links a')).toHaveText(['david@davidslayback.dev', 'Résumé (PDF)', 'GitHub ↗', 'Music on Suno ↗']);
+    await expect(page.locator('#contact .links a')).toHaveText(['david@davidslayback.dev', 'Résumé (PDF)', 'GitHub ↗', 'LinkedIn ↗', 'Music on Suno ↗']);
+    await expect(page.getByRole('link', { name: 'LinkedIn ↗' })).toHaveAttribute('href', 'https://www.linkedin.com/in/david-slayback/');
     await expect(page.getByRole('link', { name: 'Music on Suno ↗' })).toHaveAttribute('href', 'https://suno.com/@david_slayback2010');
     expect(errors).toEqual([]);
   });
