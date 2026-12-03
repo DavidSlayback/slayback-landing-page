@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Production's pages. /play is not here: production builds without the game (SKIP_GAME=1). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://davidslayback.dev/</loc></url>
+  <url><loc>https://davidslayback.dev/skifire/</loc></url>
+  <url><loc>https://davidslayback.dev/puzzle/</loc></url>
+  <url><loc>https://davidslayback.dev/repo-hunter/</loc></url>
+  <url><loc>https://davidslayback.dev/earthsiege2/</loc></url>
+  <url><loc>https://davidslayback.dev/crucible/</loc></url>
+  <url><loc>https://davidslayback.dev/thothai/</loc></url>
+  <url><loc>https://davidslayback.dev/idea-factory/</loc></url>
+  <url><loc>https://davidslayback.dev/trading-assistant/</loc></url>
+</urlset>

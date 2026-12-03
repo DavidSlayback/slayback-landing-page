@@ -1,7 +1,7 @@
 // Visitor-facing smoke checks against the built site. Asserts what a visitor would notice (the page renders,
 // text is readable, nothing errors), never pixel-exact shader output.
 import { test, expect } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST } from './playwright.config.js';
 import { HOME, collectErrors, hasGl, litFraction } from './helpers.js';
@@ -111,6 +111,40 @@ test.describe('write-ups', () => {
       expect(errors).toEqual([]);
     });
   }
+});
+
+test.describe('search engines', () => {
+  const SITE = 'https://davidslayback.dev';
+  // Every page in the build except /play, which production never ships (SKIP_GAME=1).
+  const indexable = readdirSync(DIST, { recursive: true }).map(f => f.replaceAll('\\', '/'))
+    .filter(f => /(^|\/)index\.html$/.test(f) && !f.startsWith('play/'))
+    .map(f => `/${f.replace(/index\.html$/, '')}`).sort();
+
+  test('robots.txt names the sitemap, and the sitemap lists exactly the indexable pages', async ({ page }) => {
+    const robots = await page.request.get('/robots.txt');
+    expect(await robots.text()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+    const sitemap = await (await page.request.get('/sitemap.xml')).text();
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(SITE, '')).sort();
+    expect(locs, 'a page was added or removed without updating site/sitemap.xml').toEqual(indexable);
+  });
+
+  for (const path of indexable) {
+    test(`${path} names its own canonical URL and a share image that exists`, async ({ page }) => {
+      await page.goto(path);
+      const attr = (sel, name) => page.locator(sel).getAttribute(name);
+      expect(await attr('link[rel=canonical]', 'href')).toBe(SITE + path);
+      expect(await attr('meta[property="og:url"]', 'content')).toBe(SITE + path);
+      expect(await attr('meta[property="og:description"]', 'content')).toBe(await attr('meta[name=description]', 'content'));
+      const image = await attr('meta[property="og:image"]', 'content');
+      expect(image.startsWith(`${SITE}/`), 'og:image is absolute').toBe(true);
+      expect((await page.request.get(image.replace(SITE, ''))).status()).toBe(200);
+    });
+  }
+
+  test('a missing page has a noindex 404 page, so Pages stops answering it with the homepage', () => {
+    const notFound = readFileSync(join(DIST, '404.html'), 'utf8');
+    expect(notFound).toContain('<meta name="robots" content="noindex">');
+  });
 });
 
 test.describe('reduced motion', () => {

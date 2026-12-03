@@ -1,0 +1,10 @@
+# Cloudflare Pages response headers. Only davidslayback.dev should be indexed: the pages.dev hosts (production and
+# every branch alias) and the preview domain serve copies of the same pages.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://preview.davidslayback.dev/*
+  X-Robots-Tag: noindex
