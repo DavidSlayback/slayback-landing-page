@@ -1,4 +1,4 @@
-/* The project write-ups (skifire/, earthsiege2/): one column of text in the homepage's type and colours. */
+/* The project write-ups (skifire/, the-network/, crucible/, ...): one column of text in the homepage's type and colours. */
 :root { color-scheme: dark; --bg: #000; --fg: #eafffb; --muted: #6f8f8a; --accent: #a6ff00; --font: "Chakra Petch", "Segoe UI", system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); }

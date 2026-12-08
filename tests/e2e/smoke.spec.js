@@ -36,7 +36,7 @@ test.describe('games', () => {
     const errors = collectErrors(page);
     await page.goto(HOME);
     const cards = page.locator('#games .card');
-    await expect(cards.locator('h3')).toHaveText(['Skifire', 'Out of the Box', 'Repo Hunter', 'Earthsiege 2', 'Escape the box']);
+    await expect(cards.locator('h3')).toHaveText(['Skifire', 'Out of the Box', 'Repo Hunter', 'The Network', 'Salvage Directive', 'Earthsiege 2', 'Escape the box']);
     for (const card of await cards.all()) {
       const art = card.locator('.art');
       await art.scrollIntoViewIfNeeded();
@@ -98,6 +98,7 @@ test.describe('contact', () => {
 test.describe('write-ups', () => {
   const pages = [
     ['/skifire/', 'Skifire', 'Games'], ['/earthsiege2/', 'Earthsiege 2', 'Games'], ['/repo-hunter/', 'Repo Hunter', 'Games'],
+    ['/the-network/', 'The Network', 'Games'], ['/salvage-directive/', 'Salvage Directive', 'Games'],
     ['/crucible/', 'crucible', 'Projects'], ['/thothai/', 'ThothAI', 'Projects'], ['/idea-factory/', 'Idea Factory', 'Projects'],
     ['/trading-assistant/', 'Deterministic trading assistant', 'Projects'],
   ];
@@ -106,7 +107,11 @@ test.describe('write-ups', () => {
       const errors = collectErrors(page);
       await page.goto(path);
       await expect(page.locator('h1')).toHaveText(title);
-      expect(await page.locator('main img').evaluateAll(imgs => imgs.every(i => i.complete && i.naturalWidth > 0))).toBe(true);
+      // Lazy images load as they near the viewport, so each is scrolled to, as a reader would.
+      for (const img of await page.locator('main img').all()) {
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
+      }
       await page.getByRole('link', { name: section }).click();
       await expect(page).toHaveURL(new RegExp(`/#${section.toLowerCase()}$`));
       expect(errors).toEqual([]);

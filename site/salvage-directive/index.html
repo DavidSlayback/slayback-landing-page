@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salvage Directive · David Slayback</title>
+<meta name="description" content="Salvage Directive: a turn-based 4X where machine foundries design their units from salvaged parts, and every choice pulls them along an ideology compass. C++ on the crucible engine, in the browser.">
+<link rel="canonical" href="https://davidslayback.dev/salvage-directive/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="David Slayback">
+<meta property="og:title" content="Salvage Directive">
+<meta property="og:description" content="Salvage Directive: a turn-based 4X where machine foundries design their units from salvaged parts, and every choice pulls them along an ideology compass. C++ on the crucible engine, in the browser.">
+<meta property="og:url" content="https://davidslayback.dev/salvage-directive/">
+<meta property="og:image" content="https://davidslayback.dev/img/salvage-directive.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M16 5 25.5 10.5v11L16 27l-9.5-5.5v-11z' fill='none' stroke='%23a6ff00' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23eafffb'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#games">Games</a></nav>
+<main>
+  <h1>Salvage Directive</h1>
+  <p class="pitch">A turn-based 4X in the spirit of Alpha Centauri: two machine foundries build their armies from salvaged parts, and every choice pulls them toward an ideology.</p>
+  <p class="actions"><a class="button primary" href="https://salvage-directive.pages.dev/">Play in the browser ↗</a></p>
+  <p class="note">Runs in Chrome or Edge on WebGPU, with a WebGL2 fallback. Play the AI, pass one machine between two players, or swap turn files with a friend.</p>
+  <figure>
+    <img src="../img/salvage-directive.jpg" alt="A hex map of plains, rubble and ruins split by a deep water channel; orange and teal units face each other across it, each with coloured part badges and a health bar." width="1280" height="720">
+    <figcaption>Turn 16 of a full match: the two foundries meet across the water channel.</figcaption>
+  </figure>
+
+  <h2>The game</h2>
+  <p>Two foundries share a 500-hex frontier: two home sites, eight neutral sites, six relic fields, belts of rubble and ruins, and a water channel down the middle. Sites pay scrap every turn. Order a design at a site you hold, and it rolls out next turn.</p>
+  <ul>
+    <li><strong>Design your own units.</strong> Pick a chassis (walker, tread, hover, swarm and more), then fill its weapon, defence and system slots. The design card shows the cost, upkeep, stats and the ideology the design pushes you toward.</li>
+    <li><strong>Parts are salvage.</strong> You start with a basic kit and one part from your faction's lean. Everything else is dug out of relic fields or stripped from wrecks. Down an enemy and choose: disable it and leave a wreck worth salvaging, or destroy it for scrap now.</li>
+    <li><strong>Tactical turns.</strong> Movement follows terrain costs, and stepping next to an enemy ends a move. Hover a target to preview the exact exchange, return fire included; weapon and defence families, armour and terrain decide it.</li>
+    <li><strong>The compass.</strong> Builds, kills, repairs, refits and claims push your foundry toward one of four poles: Replicate, Merge, Optimize or Preserve. The nearer you get, the bigger that pole's bonus, and the longer you hold a position, the harder it is to move.</li>
+    <li><strong>Score and victory.</strong> Sites held, relic fields excavated, and whatever your dominant pole rewards. The higher score wins at the last turn (60 for a full match, 25 for quick), or eliminate the other foundry to win outright. You see only your own score until the end.</li>
+    <li><strong>Fog, saves, and three ways to play.</strong> Each side sees only what its units see. Hot-seat play hides the map between turns, and play-by-file exports a turn that your opponent replays under their own fog. The game autosaves every turn, and saves download as files.</li>
+  </ul>
+  <figure>
+    <img src="../img/salvage-directive-designer.jpg" alt="The designer screen: chassis buttons, weapon, defence and system slots, a parts list, and a card reading cost 11 scrap, HP 10, move 3, autocannon kinetic 4, range 1." width="1280" height="720" loading="lazy">
+    <figcaption>The designer: a walker with an autocannon and plating, and what it costs and pushes.</figcaption>
+  </figure>
+
+  <h2>How it's built</h2>
+  <ul>
+    <li><strong>On my own engine.</strong> C++23 on <a href="../crucible/">crucible</a>, native and in the browser through Emscripten. The game draws into a 640-pixel-wide target scaled up by whole pixels.</li>
+    <li><strong>Strict layers.</strong> The rules are a library that can't reach SDL or the GPU: the build fails if it tries. Content (parts, chassis, maps, AI weights) is parsed from plain data files.</li>
+    <li><strong>Every change is a command.</strong> The whole game state changes only through one function that applies a command, and every turn is checksummed. A replay reaches the same checksum natively, under Node and in headless Chrome, and saves are byte for byte the same on every target.</li>
+    <li><strong>Saves that refuse damage.</strong> A save is a versioned binary log of commands with per-turn checksums. Tests feed it every possible truncation and every single-byte flip, and each one is refused with a reason. Turn files use the same format, and one that doesn't continue the match exactly is turned away.</li>
+    <li><strong>A utility AI.</strong> It plays under the same fog and remembers where it last saw your units. It gives each unit a role, scores every reachable hex and action with weights from a data file, and decides again after moving. Its thinking is spread over frames, about 1.7 ms per AI turn, so the page never stalls.</li>
+    <li><strong>The AI designs its own units.</strong> It enumerates every legal design from its unlocked parts, 756 once everything is unlocked, and scores each against the enemy designs it remembers, using a duel model that shares the game's damage formula.</li>
+    <li><strong>Balanced by tournament.</strong> A harness fights every design against every other, from both sides, and flags any design that beats three quarters of those costing as much or more; none does. Self-play over 100 matches per setting caught the second player getting an extra turn of income, and the fix brought the first player's win rate from 34% to 56% in full matches.</li>
+  </ul>
+  <figure>
+    <img src="../img/salvage-directive-score.jpg" alt="The end screen of a quick match: Player 2 (AI) wins 158 to 145, decided by its pole source, refits, after sites and relic fields came out nearly even." width="880" height="290" loading="lazy">
+    <figcaption>A quick match between two AIs, decided by the compass: sites and relics came out nearly even, and Optimize's refits won it.</figcaption>
+  </figure>
+</main>
+</body>
+</html>
