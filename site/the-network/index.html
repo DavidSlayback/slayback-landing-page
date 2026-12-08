@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Network · David Slayback</title>
+<meta name="description" content="The Network: a real-time strategy game where your orders reach only as far as your relay network. C++ on the crucible engine, deterministic and lockstep, in the browser.">
+<link rel="canonical" href="https://davidslayback.dev/the-network/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="David Slayback">
+<meta property="og:title" content="The Network">
+<meta property="og:description" content="The Network: a real-time strategy game where your orders reach only as far as your relay network. C++ on the crucible engine, deterministic and lockstep, in the browser.">
+<meta property="og:url" content="https://davidslayback.dev/the-network/">
+<meta property="og:image" content="https://davidslayback.dev/img/the-network.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M8 23 16 12 25 19' fill='none' stroke='%23a6ff00' stroke-width='2' stroke-dasharray='2 2'/%3E%3Ccircle cx='8' cy='23' r='3' fill='%23eafffb'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23a6ff00'/%3E%3Ccircle cx='25' cy='19' r='3' fill='%23eafffb'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../">← David Slayback</a><a href="../#games">Games</a></nav>
+<main>
+  <h1>The Network</h1>
+  <p class="pitch">A real-time strategy game where your orders reach only as far as your network.</p>
+  <p class="actions"><a class="button primary" href="https://the-network-rts.pages.dev/">Play in the browser ↗</a></p>
+  <p class="note">Needs a desktop browser: WebGPU where it's available, WebGL2 otherwise. The browser build plays against the AI; online 1v1 runs on a local server.</p>
+  <figure>
+    <img src="../img/the-network.jpg" alt="An isometric map: blue relay towers joined by dotted links light a strip of green ground, with squads and a deployed siege unit at its edge and dark fog beyond." width="1280" height="720">
+    <figcaption>Blue's relay chain reaching east. The bright ground is covered; past its edge is fog, and units there can't be ordered.</figcaption>
+  </figure>
+
+  <h2>The game</h2>
+  <p>Your main base and the relay towers you build link up when they're in range and in line of sight; cliffs and high ground block a link, units and buildings don't. The ground they cover is everything you can see and everything you can command. A unit that walks out of coverage finishes its order over a short grace window, then falls back on a standing order (hold, return, engage or patrol) until it's back in reach. Cut a link and everything past it goes dark: no orders, no vision, no income, no healing.</p>
+  <p>So the fight is over the network itself. Destroy the red main base before the AI destroys yours.</p>
+  <ul>
+    <li><strong>Six units, five buildings, no turrets.</strong> Workers, frontline, ranged, fast raiders, a mobile relay that deploys into a small forward node to scout, and siege that fires only when dug in and is what cracks a main base.</li>
+    <li><strong>Capture, don't just kill.</strong> A unit standing beside an enemy tower or extractor with no enemy near takes it in six seconds, and every node that hung off it goes dark.</li>
+    <li><strong>Coverage pays.</strong> Extractors pay only while linked, and far sites pay more. Each linked tower raises your army cap, and units fighting inside their own coverage attack 25% faster.</li>
+    <li><strong>An AI under your rules.</strong> It sees and orders only what its own network covers. It scouts with a mobile relay, raids your towers and extractors, and sends attack waves with siege behind them.</li>
+    <li><strong>The map:</strong> a hand-authored 64×64 isometric map of plateaus, cliffs and resource sites. Select with the mouse; every order is also a key.</li>
+  </ul>
+  <figure>
+    <img src="../img/the-network-army.jpg" alt="A dense mass of about a hundred blue units gathered at a relay tower on a cliff edge, the network's dotted links running back toward the base." width="1280" height="720" loading="lazy">
+    <figcaption>The performance scenario: 200 units a side, an AI on each, holding 60 fps in the browser.</figcaption>
+  </figure>
+
+  <h2>How it's built</h2>
+  <ul>
+    <li><strong>On my own engine.</strong> C++23 on <a href="../crucible/">crucible</a>, with SDL3 and WebGPU or WebGL2. Everything is drawn at 640×360 and scaled up by whole pixels, and all the art is procedural shapes.</li>
+    <li><strong>Deterministic to the bit.</strong> The simulation runs at 30 Hz on Q16.16 fixed point, with seeded random streams and floats only in rendering. Every order, the AI's included, is one command, and every tick yields a checksum. The simulation library can't link SDL or the GPU: the build fails if it tries.</li>
+    <li><strong>Replays prove it.</strong> Each test scenario is played live, then replayed from its input log, and the two traces must match a pinned digest. The pinned digests are the native build's, so the WebAssembly build run under Node fails if it drifts by a bit.</li>
+    <li><strong>Lockstep online play.</strong> 1v1 through a dedicated server with six-letter room codes, four ticks (133 ms) of input delay, and checksums compared every 10 ticks; a desync ends the match on both sides and leaves a dump that replays offline. Across 5 seeds and simulated latency, jitter and 2% packet loss, 60 of 60 test matches finished without a desync, and a browser client and a native client finish the same match on the same checksum.</li>
+    <li><strong>Flow-field pathing.</strong> Sectors of up to 10×10 tiles joined by portals, with cost, integration and flow fields cached per goal and in integer maths. A new building rebuilds only the sectors it touches, and separation steering spreads a group out.</li>
+    <li><strong>An AI that can't cheat.</strong> It reads the enemy only through tiles it covers, and a test changes a far enemy's health and checks that the AI's orders don't change. With input delay on, it predicts what will still be covered when its order lands: 0 of 115,836 orders were dropped.</li>
+    <li><strong>Balanced by thousands of matches.</strong> A headless probe runs AI-vs-AI duels with shifted timing, about 420 distinct matches per comparison, read with 95% intervals. It found a lean toward one start position; the simulation is now exactly point-symmetric, and starts win exactly half: 406 of 812.</li>
+    <li><strong>Fast in a browser tab.</strong> With 200 units a side and an AI on each, the browser build holds 60 fps on both WebGPU and WebGL2, at a median simulation tick of 0.8 ms.</li>
+  </ul>
+</main>
+</body>
+</html>

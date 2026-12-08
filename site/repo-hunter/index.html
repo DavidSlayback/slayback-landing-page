@@ -24,31 +24,33 @@
   <h1>Repo Hunter</h1>
   <p class="pitch">A grimdark cyberpunk gun platformer. You repossess leased cyberware from cyborgs who stopped paying, then bolt it onto your own body.</p>
   <p class="actions"><a class="button primary" href="https://repo-hunter.pages.dev/">Play in the browser ↗</a></p>
-  <p class="note">Runs best in Chrome or Edge, on WebGPU with a WebGL2 fallback. The page also offers a native Linux build.</p>
+  <p class="note">Version 1.0. Runs best in Chrome or Edge, on WebGPU with a WebGL2 fallback. The page also offers a native Linux build.</p>
   <figure>
-    <img src="../img/repo-hunter.jpg" alt="The hero, wearing a ripped-off scatter-gun arm, faces the rival hunter across a night rooftop; the boss bar reads THE RIVAL." width="960" height="540">
-    <figcaption>The rooftop duel: wearing a scatter arm taken from a downed cyborg, facing the rival hunter.</figcaption>
+    <img src="../img/repo-hunter.jpg" alt="The hero, in a slate-blue vest, stands in a lamp-lit alley of the Clinic beside a stairway, a cyborg waiting behind crates ahead; the HUD shows a body diagram, ammo and pulse." width="960" height="540">
+    <figcaption>The Clinic, the first stage: rain-slick alleys up to the roofs, a cyborg waiting by the stairs.</figcaption>
   </figure>
 
   <h2>The game</h2>
-  <p>Three stages and a boss: the Clinic (rain-slick alleys up to the roofs), the Foundry (conveyor lines and vats) and the Spire (lifts, vent jets and shafts), then a rooftop duel with a rival hunter who swaps parts mid-fight. Down a cyborg, hold Interact on a limb, and wear it.</p>
+  <p>Three stages and a boss: the Clinic (alleys and stairways up to the roofs), the Foundry (conveyor lines, vats and container stacks) and the Spire (lifts, vent jets and shafts up to the crown), then a rooftop duel with a rival hunter. Down a cyborg, hold Interact on a limb, and wear it. Finish the run for your totals and the credits.</p>
   <ul>
-    <li><strong>Your loadout is your moveset.</strong> Arms are guns: a rifle, a scatter arm with heavy knockback, a grenade launcher. Spring legs jump higher; anchor legs shrug off stomps. Loadout mass sets your acceleration, air control and jump height.</li>
+    <li><strong>Your loadout is your moveset.</strong> Arms are guns: a rifle, a scatter arm with heavy knockback, a grenade launcher. Spring legs jump higher and double-jump; anchor legs shrug off stomps. Loadout mass sets your acceleration, air control and jump height, and racks along the way hold spare parts.</li>
     <li><strong>Mag-grip and pulse.</strong> Pull bodies, parts and crates to you and throw them, or shove everything away with a shockwave, including grenades already in the air.</li>
-    <li><strong>Hard.</strong> Enemies flank and throw grenades, mechs mortar and kick, and checkpoints keep retries short. Keyboard and mouse, or a gamepad.</li>
+    <li><strong>A full set of moves.</strong> Sprint, hold jump for height, a melee lunge, aim zoom and reload, and first or third person. Repo terminals sell overclocks for the points you earn, and field cases of health wait before the big fights.</li>
+    <li><strong>The rival.</strong> An armoured hunter who swaps parts mid-fight. His plates soak most of a round, so you strip him limb by limb, and he flinches every time you take one.</li>
+    <li><strong>Hard.</strong> Enemies flank, call out to each other and throw grenades; mechs mortar, kick and stagger under heavy hits. Checkpoints keep retries short. Keyboard and mouse, or a gamepad.</li>
   </ul>
   <figure>
-    <img src="../img/repo-hunter-roof.jpg" alt="The hero runs across a rusted rooftop between dark towers with lit windows; the HUD shows a body diagram, heat, ammo and pulse." width="960" height="540" loading="lazy">
+    <img src="../img/repo-hunter-briefing.jpg" alt="The incoming briefing for the Clinic: the handler and the hero trade lines about a chop clinic running on leased cyberware it stopped paying for." width="960" height="540" loading="lazy">
+    <figcaption>Each stage opens with a voiced briefing from your handler.</figcaption>
   </figure>
 
   <h2>How it's built</h2>
   <ul>
-    <li><strong>On my own engine.</strong> C++ on <a href="../crucible/">crucible</a>, fetched unmodified at a pinned commit. Physics, skinned models, particles, audio and the browser page are the engine's; the game is one module per system on top.</li>
+    <li><strong>On my own engine.</strong> C++ on <a href="../crucible/">crucible</a>, fetched unmodified at a pinned commit. Physics, skinned models, animation graphs, particles, audio and the browser page are the engine's; the game is one module per system on top.</li>
     <li><strong>Ripping is real physics.</strong> Downed enemies become Jolt ragdolls built from a 24-joint rig, and a rip removes that bone from the ragdoll and throws the part as its own rigid body. Grenades are physics bodies too, which is why the pulse can bat them back.</li>
-    <li><strong>One codebase, native and web.</strong> The same build targets Linux and, through Emscripten, the browser. The page tries WebGPU on the fast GPU, then the low-power one, then falls back to WebGL2, and a first-frame watchdog switches to WebGL2 if WebGPU stalls.</li>
+    <li><strong>One codebase, native and web.</strong> The same build targets Linux and, through Emscripten, the browser, with physics bit for bit the same on both. The page tries WebGPU on the fast GPU, then the low-power one, then falls back to WebGL2, and a first-frame watchdog switches to WebGL2 if WebGPU stalls. The WebAssembly module is 7.7 MB.</li>
     <li><strong>Holds frame rate by itself in the browser.</strong> The engine picks a quality tier for the GPU it finds, then moves the render scale toward 16.7 ms frames. On software rendering it drops to a CPU tier: a smaller canvas, vertex lighting, merged static geometry and a shorter draw distance.</li>
-    <li><strong>Tuned by bots.</strong> Every gameplay number lives in one file. A headless bot with human-like reaction time and aim noise plays 20 seeds per change, and difficulty passes are kept only when clear rate, deaths per section and stuck time all hit their targets. Six iterations took the bot from 0 deaths a run to about 1.5.</li>
-    <li><strong>Generated assets, with receipts.</strong> Textures, models, music and sound come from generative tools, picked in listening and viewing rounds and locked to written style specs. A ledger records each file's tool, prompt, hash and licence. An AI critic scores the visuals and sounds, and the final picks are made by hand.</li>
+    <li><strong>Tuned by bots.</strong> Every gameplay number lives in one file. A headless bot with human-like reaction time and aim noise plays 20 seeds per change, and a change is kept only when clear rate, deaths per section and stuck time all hold their targets. At 1.0 the bot clears each stage in 12 of 20 seeds, is never stuck, and finishes the whole campaign; 595 unit tests pass on every merge.</li>
   </ul>
 </main>
 </body>
