@@ -2167,6 +2167,23 @@ fn on_a_touch_screen_the_left_stick_walks_the_right_aims_and_punches_and_the_hud
 }
 
 #[test]
+fn on_the_pause_screen_a_tap_in_the_bottom_right_corner_toggles_sound_and_one_low_on_the_left_resumes() {
+    let mut app = standing();
+    let on = |app: &App| app.world().resource::<Sound>().on;
+    finger_tap(&mut app, 1, [1200.0, 30.0]);
+    step(&mut app, 1.0 / FPS);
+    assert_eq!(phase(&app), Phase::Paused);
+    let was = on(&app);
+    finger_tap(&mut app, 2, [1100.0, 650.0]);
+    step(&mut app, 1.0 / FPS);
+    assert_eq!((phase(&app), on(&app)), (Phase::Paused, !was), "the corner toggles sound and stays paused");
+    // Low on the left, where the "Tap to resume" line is: before, the whole bottom quarter toggled sound.
+    finger_tap(&mut app, 3, [300.0, 650.0]);
+    step(&mut app, 1.0 / FPS);
+    assert_eq!((phase(&app), on(&app)), (Phase::Playing, !was), "a tap under the lines resumes");
+}
+
+#[test]
 fn the_grab_button_grabs_and_the_aim_stick_throws_its_way() {
     let mut app = standing();
     let screen = Layout { size: [1280.0, 720.0] };
