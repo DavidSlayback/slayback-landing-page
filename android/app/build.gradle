@@ -1,0 +1,33 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace 'dev.davidslayback.escapethebox'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "dev.davidslayback.escapethebox"
+        // Android 11: the window-insets API that hides the system bars. Its updatable WebView has what the game
+        // needs (WebGL2, WebAssembly SIMD: Chrome 91+).
+        minSdk 30
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Signed with the local debug key so the release APK installs for testing; a store build needs its own key.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources {
+        // The wasm and the clip are read as they are; compressing them in the APK only slows the first load.
+        noCompress += ['wasm', 'mp4']
+    }
+}

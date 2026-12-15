@@ -1,0 +1,7 @@
+# The Android Gradle plugin Skifire's shell uses (already in the local Gradle cache). No libraries: the app is one
+# WebView over the bundled web build.
+[versions]
+agp = "8.4.0"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

@@ -1,8 +1,8 @@
 //! Sound effects (Q79), crunchy and real: blows thump, kills crack and fly apart, debris knocks and clatters as it
 //! lands (louder the harder, higher the smaller), throws whoosh, doors knock twice before they open, and bombs boom
 //! over a rain of rubble. The hits are recordings David picked by ear from CC0 packs (`tools/sfx/import.sh`), the
-//! whoosh and the boom synthesised (`tools/sfx/generate.py`), all embedded from `crates/game3d/assets/sfx/`. Muted by default; M (or Select, or a tap
-//! low on the screen) on the pause screen toggles it, and the choice is kept under the 2.5D game's key
+//! whoosh and the boom synthesised (`tools/sfx/generate.py`), all embedded from `crates/game3d/assets/sfx/`. Muted by default; M (or Select, or a tap in the
+//! bottom-right corner) on the pause screen toggles it, and the choice is kept under the 2.5D game's key
 //! (`slayback-sound`, see [`Store`]).
 //!
 //! The setting and its toggle are gameplay (headless scenarios test them); playing the effects needs the renderer's

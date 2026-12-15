@@ -6,16 +6,17 @@
 //! plugin, and it puts a fresh page on the start overlay (the demo skips it).
 
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 
 use crate::flow::Phase;
 use crate::hud::INK;
-use crate::input::{SOUND_BAND, Touch};
+use crate::input::{SOUND_CORNER, Touch};
 use crate::score::{BestScore, LastRun};
 use crate::sound::Sound;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, (spawn, |mut next: ResMut<NextState<Phase>>| next.set(Phase::Start)))
-        .add_systems(Update, (show, write_sound, write_prompts).in_set(crate::Frame::Show))
+        .add_systems(Update, (show, fit, write_sound, write_prompts).in_set(crate::Frame::Show))
         // Every frame while over: the run's final numbers can land a frame after the screen appears.
         .add_systems(Update, write_game_over.run_if(in_state(Phase::Over)));
 }
@@ -30,6 +31,13 @@ struct GameOverText;
 /// The pause screen's sound toggle.
 #[derive(Component)]
 struct SoundLine;
+
+/// A text's size on a stage 600 pixels tall or more; [`fit`] scales it down on shorter ones.
+#[derive(Component)]
+struct FullSize(f32);
+
+/// The gap between a screen's lines, at full size.
+const GAP: f32 = 22.0;
 
 /// A line that reads differently on a touch screen.
 #[derive(Component)]
@@ -65,7 +73,7 @@ const TOUCH_CONTROLS: &str = "left stick  move      right stick  aim and punch\n
     tap the score  pause";
 
 fn text(s: impl Into<String>, size: f32) -> impl Bundle {
-    (Text::new(s), TextFont::from_font_size(size), TextColor(INK), TextLayout::justify(Justify::Center))
+    (Text::new(s), TextFont::from_font_size(size), FullSize(size), TextColor(INK), TextLayout::justify(Justify::Center))
 }
 
 fn spawn(mut commands: Commands) {
@@ -105,7 +113,7 @@ fn spawn(mut commands: Commands) {
                     flex_direction: FlexDirection::Column,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
-                    row_gap: Val::Px(22.0),
+                    row_gap: Val::Px(GAP),
                     padding: UiRect { right, ..default() },
                     display: Display::None,
                     ..default()
@@ -121,16 +129,30 @@ fn spawn(mut commands: Commands) {
                     Phase::Over => {
                         s.spawn((GameOverText, text("", 22.0)));
                     }
-                    // Low on the screen, where a tap toggles it on a touch screen.
+                    // In its own corner under the clip, where a tap toggles it on a touch screen (`input`), apart
+                    // from the lines that a tap anywhere else resumes from.
                     Phase::Paused => {
-                        s.spawn((
+                        let [left, top] = SOUND_CORNER.map(|f| Val::Percent(f * 100.0));
+                        s.spawn(Node {
+                            position_type: PositionType::Absolute,
+                            left,
+                            top,
+                            right: Val::Px(0.0),
+                            bottom: Val::Px(0.0),
+                            justify_content: JustifyContent::Center,
+                            align_items: AlignItems::Center,
+                            ..default()
+                        })
+                        .with_child((
                             SoundLine,
                             text("", 18.0),
                             Node {
-                                position_type: PositionType::Absolute,
-                                bottom: Val::Percent((1.0 - SOUND_BAND) * 100.0 / 2.0),
+                                padding: UiRect::axes(Val::Px(14.0), Val::Px(8.0)),
+                                border: UiRect::all(Val::Px(1.0)),
+                                border_radius: BorderRadius::all(Val::Px(8.0)),
                                 ..default()
                             },
+                            BorderColor::all(INK.with_alpha(0.5)),
                         ));
                     }
                     _ => {}
@@ -145,6 +167,29 @@ fn show(phase: Res<State<Phase>>, mut screens: Query<(&Screen, &mut Node)>) {
     }
     for (screen, mut node) in &mut screens {
         node.display = if screen.0 == *phase.get() { Display::Flex } else { Display::None };
+    }
+}
+
+/// Scales the screens' text and gaps to the stage's height: a phone held sideways is 360 to 430 pixels tall, where
+/// the full-size lines ran off the top and bottom. Full size from 600 pixels up, and never under 0.6 of it.
+fn fit(
+    window: Query<&Window, With<PrimaryWindow>>,
+    mut texts: Query<(&FullSize, &mut TextFont)>,
+    mut screens: Query<&mut Node, With<Screen>>,
+) {
+    let Ok(window) = window.single() else { return };
+    let k = (window.height() / 600.0).clamp(0.6, 1.0);
+    for (FullSize(size), mut font) in &mut texts {
+        let want = FontSize::Px((size * k).round());
+        if font.font_size != want {
+            font.font_size = want;
+        }
+    }
+    let gap = Val::Px((GAP * k).round());
+    for mut node in &mut screens {
+        if node.row_gap != gap {
+            node.row_gap = gap;
+        }
     }
 }
 

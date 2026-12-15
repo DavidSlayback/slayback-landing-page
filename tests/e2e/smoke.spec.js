@@ -222,7 +222,8 @@ test.describe('/play', () => {
   });
 
   test.describe('on a phone held sideways', () => {
-    test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+    // A phone's pixel ratio (2.625, a Pixel 6): the game must still lay out in CSS pixels.
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }, deviceScaleFactor: 2.625 });
 
     test('a tap starts the game and a tap on the HUD pauses it (Q78)', async ({ page }) => {
       test.setTimeout(180_000);
@@ -237,6 +238,11 @@ test.describe('/play', () => {
       await expect.poll(after(0, 'phase start'), { timeout: 150_000 }).toBe(true);
       const box = await page.locator('#game').boundingBox();
       expect(box.width, 'on a touch screen the game fills the screen').toBeGreaterThan(840);
+      // winit sizes the canvas by the pixel ratio the page reports, and the game fixes its scale factor at 1, so the
+      // page reports 1: otherwise the HUD and sticks come out 2-3x too small on a phone (seen in the Android app).
+      expect(await page.evaluate(() => [devicePixelRatio, 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype]),
+        'the game sees a pixel ratio of 1').toEqual([1, false]);
+      expect(await page.evaluate(() => document.getElementById('game').width), 'canvas in CSS pixels').toBeLessThan(850);
       await page.waitForTimeout(1000);   // a screen ignores taps for its first 0.6 s
       let from = logs.length;
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

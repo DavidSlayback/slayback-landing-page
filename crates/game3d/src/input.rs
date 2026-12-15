@@ -65,8 +65,9 @@ pub struct Touch {
 /// See [`Touch::since`].
 const SETTLE: f64 = 0.6;
 
-/// How far down the pause screen the sound toggle's band starts, as a fraction of the height.
-pub const SOUND_BAND: f32 = 0.75;
+/// The pause screen's sound toggle: the corner right of and below these shares of the stage's width and height, under
+/// the tour clip's slot (`screens::CLIP`) and clear of the lines on the left, so a tap meant to resume can't hit it.
+pub const SOUND_CORNER: [f32; 2] = [0.56, 0.72];
 
 impl Default for Touch {
     fn default() -> Self {
@@ -148,7 +149,7 @@ fn read(
 }
 
 /// Adds the touch controls' frame to the actions: in play, their move, aim and verbs; on the pause screen, a tap resumes (or,
-/// low down, toggles sound); on the start and game-over screens, a tap starts.
+/// in the bottom-right corner, toggles sound); on the start and game-over screens, a tap starts.
 fn read_touch(
     mut touches: MessageReader<TouchInput>,
     mut touch: ResMut<Touch>,
@@ -192,10 +193,11 @@ fn read_touch(
             actions.aim = frame.aim.map(|a| to_floor(a, view.0));
         }
         Some(Phase::Paused) => {
-            if let Some([_, y]) = frame.landed {
-                let low = y > touch.pad.layout.size[1] * SOUND_BAND;
-                verbs.sound |= low;
-                verbs.pause |= !low;
+            if let Some([x, y]) = frame.landed {
+                let [w, h] = touch.pad.layout.size;
+                let corner = x > w * SOUND_CORNER[0] && y > h * SOUND_CORNER[1];
+                verbs.sound |= corner;
+                verbs.pause |= !corner;
             }
         }
         Some(Phase::Start | Phase::Over) => verbs.begin |= frame.landed.is_some() && settled,

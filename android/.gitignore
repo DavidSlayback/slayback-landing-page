@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+# scripts/android.sh copies the web build (dist/play) here
+app/src/main/assets/
